@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+
+# Never commit credentials or scratch exports
+credentials.json
+session.json
+*.local.json
+schema.json
