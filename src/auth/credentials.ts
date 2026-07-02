@@ -11,7 +11,7 @@ export async function saveCredentials(credentials: Credentials): Promise<void> {
   await chmod(CREDENTIALS_PATH, 0o600);
 }
 
-export async function loadCredentials(): Promise<Credentials | undefined> {
+async function loadCredentials(): Promise<Credentials | undefined> {
   let raw: string;
   try {
     raw = await readFile(CREDENTIALS_PATH, "utf8");

@@ -1,7 +1,7 @@
 import { GRAPHQL_ENDPOINT, APP_ORIGIN } from "../config.ts";
 import { getValidIdToken } from "../auth/session.ts";
 
-export interface GraphQLError {
+interface GraphQLError {
   message: string;
   extensions?: { code?: string };
 }

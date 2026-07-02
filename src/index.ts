@@ -11,6 +11,15 @@ import { networthCommand } from "./commands/networth.ts";
 import { holdingsCommand } from "./commands/holdings.ts";
 import { summaryCommand } from "./commands/summary.ts";
 import { queryCommand } from "./commands/query.ts";
+import {
+  TRANSACTION_TYPES,
+  ACCOUNT_TYPES,
+  TIME_FRAMES,
+  SORT_FIELDS,
+  SORT_DIRECTIONS,
+} from "./graphql/filters.ts";
+
+const collect = (value: string, previous: string[]): string[] => [...previous, value];
 
 const program = new Command();
 
@@ -35,23 +44,57 @@ program
 program
   .command("accounts")
   .description("List accounts and balances")
-  .option("--filter <json>", "AccountFilter as a JSON object")
+  .option(
+    "--type <type>",
+    `filter by account type (${ACCOUNT_TYPES.join("|")}); repeatable`,
+    collect,
+    [],
+  )
   .action(accountsCommand);
 
 program
   .command("transactions")
-  .description("List transactions (Relay pagination)")
-  .option("-n, --first <count>", "number of transactions to fetch", "50")
+  .description("List transactions")
+  .option(
+    "-n, --first <count>",
+    "max transactions to return (default 50; all in range with --from/--to)",
+  )
   .option("--after <cursor>", "pagination cursor from a previous page")
-  .option("--filter <json>", "TransactionFilter as a JSON object")
-  .option("--sort <json>", "TransactionSort array as JSON")
+  .option("--account <id>", "filter by account id (client-side)")
+  .option("--category <id>", "filter by category id; repeatable", collect, [])
+  .option("--tag <id>", "filter by tag id; repeatable", collect, [])
+  .option(
+    "--type <type>",
+    `filter by type (${TRANSACTION_TYPES.join("|")}); repeatable`,
+    collect,
+    [],
+  )
+  .option("--reviewed", "only reviewed transactions")
+  .option("--unreviewed", "only unreviewed transactions")
+  .option("--recurring", "only recurring transactions")
+  .option("--one-time", "only non-recurring transactions")
+  .option("--from <date>", "start date YYYY-MM-DD (inclusive, filtered client-side)")
+  .option("--to <date>", "end date YYYY-MM-DD (inclusive, filtered client-side)")
+  .option("--sort <field>", `sort field (${SORT_FIELDS.join("|")})`)
+  .option("--dir <direction>", `sort direction (${SORT_DIRECTIONS.join("|")})`)
   .option("--edges", "output raw edges + pageInfo instead of flat nodes")
   .action(transactionsCommand);
 
 program
   .command("summary")
   .description("Transaction totals (count, income, spent, net)")
-  .option("--filter <json>", "TransactionFilter as a JSON object")
+  .option("--category <id>", "filter by category id; repeatable", collect, [])
+  .option("--tag <id>", "filter by tag id; repeatable", collect, [])
+  .option(
+    "--type <type>",
+    `filter by type (${TRANSACTION_TYPES.join("|")}); repeatable`,
+    collect,
+    [],
+  )
+  .option("--reviewed", "only reviewed transactions")
+  .option("--unreviewed", "only unreviewed transactions")
+  .option("--recurring", "only recurring transactions")
+  .option("--one-time", "only non-recurring transactions")
   .action(summaryCommand);
 
 program
@@ -62,7 +105,7 @@ program
 program
   .command("networth")
   .description("Net worth history (assets/debt over time)")
-  .option("--timeframe <value>", "TimeFrame enum value (e.g. MONTH, YEAR)")
+  .option("--timeframe <value>", `TimeFrame (${TIME_FRAMES.join("|")})`)
   .action(networthCommand);
 
 program
