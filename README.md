@@ -56,11 +56,21 @@ localStorage), so grab it from there:
    })();
    ```
 
-4. Run the login command, paste the JSON, and press **Ctrl-D**:
+4. Select and copy that printed JSON (Cmd-C).
+5. Run `copilot login` and press Enter to confirm; it reads the JSON straight
+   from your clipboard (no pasting into the terminal):
 
    ```bash
-   copilot login          # or: copilot login --file session.json
+   copilot login
    ```
+
+Non-interactive alternatives (handy for scripts, or if clipboard read is
+unavailable):
+
+```bash
+pbpaste | copilot login            # pipe the copied JSON (macOS)
+copilot login --file session.json  # read from a file, then delete it
+```
 
 Credentials are stored at `~/.config/copilot-money-cli/credentials.json`
 (directory `0700`, file `0600`). Run `copilot logout` to remove them.

@@ -17,6 +17,7 @@
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
+    "@clack/prompts": "^1.6.0",
     "commander": "^13.1.0",
     "valibot": "^1.1.0"
   },
