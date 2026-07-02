@@ -78,14 +78,27 @@ All data commands print JSON to stdout, so they pipe cleanly into `jq`.
 | `copilot login`        | Store the browser session (`--file <path>` to read from a file)              |
 | `copilot logout`       | Remove stored credentials                                                    |
 | `copilot whoami`       | Show the logged-in account and token status                                  |
-| `copilot accounts`     | List accounts and balances (`--filter <json>`)                               |
-| `copilot transactions` | List transactions; `-n/--first`, `--after`, `--filter`, `--sort`, `--edges`  |
-| `copilot summary`      | Transaction totals: count, income, spent, net (`--filter <json>`)            |
+| `copilot accounts`     | List accounts and balances (`--type` filter, repeatable)                     |
+| `copilot transactions` | List transactions (filters below)                                            |
+| `copilot summary`      | Transaction totals: count, income, spent, net (same server filters)          |
 | `copilot categories`   | List categories and child categories                                         |
-| `copilot networth`     | Net worth history (`--timeframe MONTH\|YEAR\|...`)                           |
+| `copilot networth`     | Net worth history (`--timeframe`)                                            |
 | `copilot holdings`     | Investment holdings and securities                                           |
-| `copilot introspect`   | Dump the live GraphQL schema (`--out <path>`)                                |
+| `copilot introspect`   | Dump the live GraphQL schema (disabled in prod; see `docs/schema.md`)        |
 | `copilot query [q]`    | Run any GraphQL operation (inline, `--file`, or stdin; `--variables <json>`) |
+
+### `transactions` flags
+
+- `-n, --first <count>` max to return (default 50; all in range with `--from/--to`)
+- `--account <id>` (client-side) · `--category <id>` · `--tag <id>` · `--type <type>` (all repeatable)
+- `--reviewed` / `--unreviewed` · `--recurring` / `--one-time`
+- `--from <YYYY-MM-DD>` / `--to <YYYY-MM-DD>` (inclusive, client-side)
+- `--sort DATE|AMOUNT` · `--dir ASC|DESC` · `--edges` (raw single page)
+
+Valid enum values are shown in `--help`. See `docs/schema.md` for what the API
+does and does not support server-side (e.g. account/date filtering is client-side
+because the server has no filter for them; `summary` therefore has no `--account`
+or date range).
 
 ### Examples
 
@@ -93,24 +106,33 @@ All data commands print JSON to stdout, so they pipe cleanly into `jq`.
 # Account balances
 copilot accounts | jq '.[] | {name, balance}'
 
-# 200 most recent transactions
-copilot transactions -n 200 > txns.json
+# Credit-card accounts only
+copilot accounts --type CREDIT
 
-# Spend summary for a filter (filter fields come from the schema — see introspect)
-copilot summary --filter '{"startDate":"2026-01-01","endDate":"2026-06-30"}'
+# Income transactions in the first half of 2026
+copilot transactions --type INCOME --from 2026-01-01 --to 2026-06-30 > income.json
 
-# Explore the schema, then run a custom query
-copilot introspect --out schema.json
+# 200 most recent for one account, newest first
+copilot transactions --account <accountId> -n 200
+
+# Spend totals for a category
+copilot summary --category <categoryId>
+
+# Net worth over the last year
+copilot networth --timeframe ONE_YEAR
+
+# Run a custom query (strip @client fields — see docs/schema.md)
 copilot query 'query { user { id termsStatus } }'
 ```
 
 ## Notes on custom queries
 
 The built-in queries mirror Copilot's own Apollo operations but omit all
-`@client` fields — those are computed in the browser and rejected by the server.
-If you write your own queries via `copilot query`, strip any `@client` fields
-(e.g. Account `identifierId`/`status`, Transaction `datetime`, Networth `total`).
-Use `copilot introspect` to discover exact server-side field and filter names.
+`@client` fields (computed in the browser and rejected by the server). If you
+write your own via `copilot query`, strip any `@client` fields (e.g. Account
+`identifierId`/`status`, Transaction `datetime`, Networth `total`). Introspection
+is disabled in production, so `docs/schema.md` documents the recovered types,
+enums, and filter behavior.
 
 ## Development
 
