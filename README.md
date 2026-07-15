@@ -22,7 +22,7 @@ You copy one value from the browser once; the CLI keeps itself logged in.
 ```bash
 pnpm install
 pnpm build
-npm link        # optional: exposes `copilot` on your PATH
+npm link        # optional: exposes `copilot-money` on your PATH
 ```
 
 Or run without linking via `pnpm dev -- <command>` (e.g. `pnpm dev -- accounts`).
@@ -57,23 +57,23 @@ localStorage), so grab it from there:
    ```
 
 4. Select and copy that printed JSON (Cmd-C).
-5. Run `copilot login` and press Enter to confirm; it reads the JSON straight
+5. Run `copilot-money login` and press Enter to confirm; it reads the JSON straight
    from your clipboard (no pasting into the terminal):
 
    ```bash
-   copilot login
+   copilot-money login
    ```
 
 Non-interactive alternatives (handy for scripts, or if clipboard read is
 unavailable):
 
 ```bash
-pbpaste | copilot login            # pipe the copied JSON (macOS)
-copilot login --file session.json  # read from a file, then delete it
+pbpaste | copilot-money login            # pipe the copied JSON (macOS)
+copilot-money login --file session.json  # read from a file, then delete it
 ```
 
 Credentials are stored at `~/.config/copilot-money-cli/credentials.json`
-(directory `0700`, file `0600`). Run `copilot logout` to remove them.
+(directory `0700`, file `0600`). Run `copilot-money logout` to remove them.
 
 > Security note: that file holds your refresh token, so treat it like a password.
 > It grants ongoing access to your Copilot account until you revoke the session
@@ -83,19 +83,19 @@ Credentials are stored at `~/.config/copilot-money-cli/credentials.json`
 
 All data commands print JSON to stdout, so they pipe cleanly into `jq`.
 
-| Command                | Description                                                                  |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `copilot login`        | Store the browser session (`--file <path>` to read from a file)              |
-| `copilot logout`       | Remove stored credentials                                                    |
-| `copilot whoami`       | Show the logged-in account and token status                                  |
-| `copilot accounts`     | List accounts and balances (`--type` filter, repeatable)                     |
-| `copilot transactions` | List transactions (filters below)                                            |
-| `copilot summary`      | Transaction totals: count, income, spent, net (same server filters)          |
-| `copilot categories`   | List categories and child categories                                         |
-| `copilot networth`     | Net worth history (`--timeframe`)                                            |
-| `copilot holdings`     | Investment holdings and securities                                           |
-| `copilot introspect`   | Dump the live GraphQL schema (disabled in prod; see `docs/schema.md`)        |
-| `copilot query [q]`    | Run any GraphQL operation (inline, `--file`, or stdin; `--variables <json>`) |
+| Command                      | Description                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| `copilot-money login`        | Store the browser session (`--file <path>` to read from a file)              |
+| `copilot-money logout`       | Remove stored credentials                                                    |
+| `copilot-money whoami`       | Show the logged-in account and token status                                  |
+| `copilot-money accounts`     | List accounts and balances (`--type` filter, repeatable)                     |
+| `copilot-money transactions` | List transactions (filters below)                                            |
+| `copilot-money summary`      | Transaction totals: count, income, spent, net (same server filters)          |
+| `copilot-money categories`   | List categories and child categories                                         |
+| `copilot-money networth`     | Net worth history (`--timeframe`)                                            |
+| `copilot-money holdings`     | Investment holdings and securities                                           |
+| `copilot-money introspect`   | Dump the live GraphQL schema (disabled in prod; see `docs/schema.md`)        |
+| `copilot-money query [q]`    | Run any GraphQL operation (inline, `--file`, or stdin; `--variables <json>`) |
 
 ### `transactions` flags
 
@@ -114,32 +114,32 @@ or date range).
 
 ```bash
 # Account balances
-copilot accounts | jq '.[] | {name, balance}'
+copilot-money accounts | jq '.[] | {name, balance}'
 
 # Credit-card accounts only
-copilot accounts --type CREDIT
+copilot-money accounts --type CREDIT
 
 # Income transactions in the first half of 2026
-copilot transactions --type INCOME --from 2026-01-01 --to 2026-06-30 > income.json
+copilot-money transactions --type INCOME --from 2026-01-01 --to 2026-06-30 > income.json
 
 # 200 most recent for one account, newest first
-copilot transactions --account <accountId> -n 200
+copilot-money transactions --account <accountId> -n 200
 
 # Spend totals for a category
-copilot summary --category <categoryId>
+copilot-money summary --category <categoryId>
 
 # Net worth over the last year
-copilot networth --timeframe ONE_YEAR
+copilot-money networth --timeframe ONE_YEAR
 
 # Run a custom query (strip @client fields — see docs/schema.md)
-copilot query 'query { user { id termsStatus } }'
+copilot-money query 'query { user { id termsStatus } }'
 ```
 
 ## Notes on custom queries
 
 The built-in queries mirror Copilot's own Apollo operations but omit all
 `@client` fields (computed in the browser and rejected by the server). If you
-write your own via `copilot query`, strip any `@client` fields (e.g. Account
+write your own via `copilot-money query`, strip any `@client` fields (e.g. Account
 `identifierId`/`status`, Transaction `datetime`, Networth `total`). Introspection
 is disabled in production, so `docs/schema.md` documents the recovered types,
 enums, and filter behavior.

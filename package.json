@@ -1,9 +1,9 @@
 {
   "name": "copilot-money-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unofficial CLI for copilot.money — log in with a browser session and query your account data over GraphQL",
   "bin": {
-    "copilot": "./dist/index.js"
+    "copilot-money": "./dist/index.js"
   },
   "files": [
     "dist"

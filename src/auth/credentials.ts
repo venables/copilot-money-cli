@@ -30,7 +30,7 @@ export async function clearCredentials(): Promise<void> {
 export async function requireCredentials(): Promise<Credentials> {
   const credentials = await loadCredentials();
   if (!credentials) {
-    throw new Error("Not logged in. Run `copilot login` first.");
+    throw new Error("Not logged in. Run `copilot-money login` first.");
   }
   return credentials;
 }

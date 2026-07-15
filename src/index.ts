@@ -24,9 +24,9 @@ const collect = (value: string, previous: string[]): string[] => [...previous, v
 const program = new Command();
 
 program
-  .name("copilot")
+  .name("copilot-money")
   .description("Unofficial CLI for copilot.money — query your account data over GraphQL")
-  .version("0.1.0");
+  .version("0.2.0");
 
 program
   .command("login")

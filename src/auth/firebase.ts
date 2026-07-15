@@ -34,7 +34,7 @@ export async function refreshIdToken(
 
   if (!response.ok) {
     const message = firebaseErrorMessage(json) ?? `HTTP ${response.status}`;
-    throw new Error(`Token refresh failed: ${message}. Run \`copilot login\` again.`);
+    throw new Error(`Token refresh failed: ${message}. Run \`copilot-money login\` again.`);
   }
 
   const result = v.safeParse(RefreshResponseSchema, json);

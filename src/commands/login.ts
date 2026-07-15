@@ -39,7 +39,7 @@ export async function loginCommand(options: LoginOptions): Promise<void> {
 }
 
 async function loginInteractive(): Promise<void> {
-  intro("copilot login");
+  intro("copilot-money login");
   note(
     CONSOLE_SNIPPET,
     "Sign in at app.copilot.money, open DevTools -> Console, run this, and copy its output:",
@@ -48,7 +48,7 @@ async function loginInteractive(): Promise<void> {
   if (process.platform !== "darwin") {
     log.warn(
       "Automatic clipboard read is macOS-only.\n" +
-        "Run: pbpaste | copilot login   (or: copilot login --file <path>)",
+        "Run: pbpaste | copilot-money login   (or: copilot-money login --file <path>)",
     );
     return;
   }
